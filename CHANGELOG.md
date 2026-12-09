@@ -2,6 +2,14 @@
 
 All notable changes to the project will be documented in this file. This project adheres to [Semantic Versioning](http://semver.org).
 
+## [1.0.5](https://github.com/launchdarkly/go-ntlm-proxy-auth/compare/v1.0.4...v1.0.5) (2026-12-09)
+
+
+### Bug Fixes
+
+* Bump minimum Go version to 1.26 ([#19](https://github.com/launchdarkly/go-ntlm-proxy-auth/issues/19)) ([5c1f00d](https://github.com/launchdarkly/go-ntlm-proxy-auth/commit/5c1f00d3fe2001280e5e8ee1ee68eba7ffd2a030))
+* Replace the go-ntlmssp fork with upstream Azure/go-ntlmssp ([#18](https://github.com/launchdarkly/go-ntlm-proxy-auth/issues/18)) ([1fe5731](https://github.com/launchdarkly/go-ntlm-proxy-auth/commit/1fe5731230b6b9c7810ce44cd095e94860f8a313))
+
 ## [1.0.4](https://github.com/launchdarkly/go-ntlm-proxy-auth/compare/v1.0.3...v1.0.4) (2026-07-27)
 
 
