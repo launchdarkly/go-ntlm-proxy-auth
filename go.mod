@@ -2,6 +2,4 @@ module github.com/launchdarkly/go-ntlm-proxy-auth
 
 go 1.26.0
 
-require github.com/launchdarkly/go-ntlmssp v1.0.3
-
-require golang.org/x/crypto v0.52.0 // indirect
+require github.com/Azure/go-ntlmssp v0.1.1
