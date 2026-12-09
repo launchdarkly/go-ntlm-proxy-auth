@@ -13,7 +13,7 @@ import (
 	"net/url"
 	"strings"
 
-	ntlmssp "github.com/launchdarkly/go-ntlmssp"
+	ntlmssp "github.com/Azure/go-ntlmssp"
 )
 
 // DialContext is the DialContext function that should be wrapped with a
@@ -59,9 +59,11 @@ func dialAndNegotiate(addr, proxyUsername, proxyPassword, proxyDomain string, ba
 		return conn, err
 	}
 	// NTLM Step 1: Send Negotiate Message
-	negotiateMessage, err := ntlmssp.NewNegotiateMessage(proxyDomain, "")
+	// The NEGOTIATE message's domain and workstation describe the client machine, not the user, so
+	// they are left empty. The user's domain goes in the AUTHENTICATE message instead.
+	negotiateMessage, err := ntlmssp.NewNegotiateMessage("", "")
 	if err != nil {
-		debugf("ntlm> Could not negotiate domain '%s': %s", proxyDomain, err)
+		debugf("ntlm> Could not create negotiate message: %s", err)
 		return conn, err
 	}
 	debugf("ntlm> NTLM negotiate message: '%s'", base64.StdEncoding.EncodeToString(negotiateMessage))
@@ -111,7 +113,8 @@ func dialAndNegotiate(addr, proxyUsername, proxyPassword, proxyDomain string, ba
 	}
 	// NTLM Step 3: Send Authorization Message
 	debugf("ntlm> Processing NTLM challenge with username '%s' and password with length %d", proxyUsername, len(proxyPassword))
-	authenticateMessage, err := ntlmssp.ProcessChallenge(challengeMessage, proxyUsername, proxyPassword)
+	authenticateMessage, err := ntlmssp.NewAuthenticateMessage(challengeMessage,
+		qualifiedUsername(proxyUsername, proxyDomain), proxyPassword, nil)
 	if err != nil {
 		debugf("ntlm> Could not process the NTLM challenge: %s", err)
 		return conn, err
@@ -140,4 +143,14 @@ func dialAndNegotiate(addr, proxyUsername, proxyPassword, proxyDomain string, ba
 	// Succussfully authorized with NTLM
 	debugf("ntlm> Successfully injected NTLM to connection")
 	return conn, nil
+}
+
+// qualifiedUsername returns the username in the DOMAIN\user form that the NTLM library reads the
+// user's domain from. A username that already names a domain (DOMAIN\user or a user@domain UPN)
+// is returned unchanged.
+func qualifiedUsername(username, domain string) string {
+	if domain == "" || strings.ContainsAny(username, `\@`) {
+		return username
+	}
+	return domain + `\` + username
 }
