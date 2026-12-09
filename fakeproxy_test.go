@@ -128,7 +128,7 @@ func (p *fakeProxy) serve() {
 }
 
 func (p *fakeProxy) handle(conn net.Conn) {
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 	br := bufio.NewReader(conn)
 	var serverChallenge []byte
 	for {
@@ -185,7 +185,7 @@ func (p *fakeProxy) tunnel(conn net.Conn, br *bufio.Reader, target string) {
 		writeStatus(conn, http.StatusBadGateway, nil)
 		return
 	}
-	defer upstream.Close()
+	defer func() { _ = upstream.Close() }()
 	_, _ = io.WriteString(conn, "HTTP/1.1 200 Connection established\r\n\r\n")
 	done := make(chan struct{}, 2)
 	go func() { _, _ = io.Copy(upstream, br); done <- struct{}{} }()
@@ -194,7 +194,7 @@ func (p *fakeProxy) tunnel(conn net.Conn, br *bufio.Reader, target string) {
 }
 
 func writeStatus(w io.Writer, code int, h http.Header) {
-	fmt.Fprintf(w, "HTTP/1.1 %d %s\r\n", code, http.StatusText(code))
+	_, _ = fmt.Fprintf(w, "HTTP/1.1 %d %s\r\n", code, http.StatusText(code))
 	if h == nil {
 		h = http.Header{}
 	}

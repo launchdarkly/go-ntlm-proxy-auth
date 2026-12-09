@@ -36,7 +36,7 @@ func get(t *testing.T, dial DialContext, target string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	body, err := io.ReadAll(resp.Body)
 	return string(body), err
 }
@@ -130,13 +130,13 @@ func TestProxyWithoutNTLMChallengeFails(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer ln.Close()
+	defer func() { _ = ln.Close() }()
 	go func() {
 		conn, err := ln.Accept()
 		if err != nil {
 			return
 		}
-		defer conn.Close()
+		defer func() { _ = conn.Close() }()
 		_, _ = http.ReadRequest(bufio.NewReader(conn))
 		writeStatus(conn, http.StatusProxyAuthRequired, http.Header{"Proxy-Authenticate": {"NTLM"}})
 	}()
@@ -228,7 +228,7 @@ func TestMalformedChallengeDoesNotPanic(t *testing.T) {
 		var conn net.Conn
 		conn, err = dial(context.Background(), "tcp", target.Listener.Addr().String())
 		if conn != nil {
-			conn.Close()
+			_ = conn.Close()
 		}
 	}()
 	if err == nil {
