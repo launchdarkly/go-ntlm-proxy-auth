@@ -6,7 +6,7 @@ package ntlm
 // backed by a Samba AD domain controller. Start it first:
 //
 //	docker compose -f testdata/ntlm-proxy/compose.yaml up --build --wait
-//	go test -tags ntlmproxy -run Proxy -v ./...
+//	go test -tags ntlmproxy -run TestRealProxy -v ./...
 //
 // NTLM_PROXY_URL and NTLM_TARGET override where the proxy and the destination behind it are.
 

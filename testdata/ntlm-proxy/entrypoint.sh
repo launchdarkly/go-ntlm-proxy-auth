@@ -2,10 +2,10 @@
 # Provisions a Samba AD domain, creates the test accounts, then runs Squid in the foreground.
 set -eu
 
-DOMAIN=${NTLM_DOMAIN:-CORP}
-REALM=${NTLM_REALM:-CORP.EXAMPLE}
-USER=${NTLM_USER:-alice}
-PASSWORD=${NTLM_PASSWORD:-Pa55w0rd!}
+DOMAIN=CORP
+REALM=CORP.EXAMPLE
+USER=alice
+PASSWORD='Pa55w0rd!'
 
 if [ ! -f /var/lib/samba/private/sam.ldb ]; then
     samba-tool domain provision --realm="$REALM" --domain="$DOMAIN" \
